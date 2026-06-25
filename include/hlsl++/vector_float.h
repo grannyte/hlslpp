@@ -215,7 +215,7 @@ hlslpp_module_export namespace hlslpp
 	// https://www.opengl.org/sdk/docs/man/html/step.xhtml
 	hlslpp_inline n128 _hlslpp_step_ps(n128 x, n128 y)
 	{
-		return _hlslpp_cmpge1_ps(x, y);
+		return _hlslpp_cmpge1_ps(y, x);
 	}
 
 #if !defined(HLSLPP_SIN_IMPLEMENTATION)
