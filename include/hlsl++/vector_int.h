@@ -32,15 +32,15 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline n128i _hlslpp_dot2_epi32(n128i x, n128i y)
 	{
-		n128i multi  = _hlslpp_mul_epi32(x, y); // Multiply components together
+		n128i multi  = _hlslpp_mul_epi32(x, y);                               // Multiply components
 		n128i shuf1  = _hlslpp_perm_epi32(multi, MaskY, MaskY, MaskY, MaskY); // Move y into x
-		n128i result = _hlslpp_add_epi32(shuf1, multi); // Contains x+y, _, _, _
+		n128i result = _hlslpp_add_epi32(shuf1, multi);                       // Contains x+y, _, _, _
 		return result;
 	}
 
 	hlslpp_inline n128i _hlslpp_dot3_epi32(n128i x, n128i y)
 	{
-		n128i multi  = _hlslpp_mul_epi32(x, y);         // Multiply components together
+		n128i multi  = _hlslpp_mul_epi32(x, y);         // Multiply components
 		n128i shuf1  = _hlslpp_perm_yyyy_epi32(multi);  // Move y into x
 		n128i add1   = _hlslpp_add_epi32(shuf1, multi); // Contains x+y, _, _, _
 		n128i shuf2  = _hlslpp_perm_zzzz_epi32(multi);  // Move z into x
@@ -50,11 +50,11 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline n128i _hlslpp_dot4_epi32(n128i x, n128i y)
 	{
-		n128i multi  = _hlslpp_mul_epi32(x, y);         // Multiply components together
-		n128i shuf1  = _hlslpp_perm_epi32(multi, MaskY, MaskX, MaskW, MaskX);  // Move y into x and w into z (ignore the rest)
-		n128i add1   = _hlslpp_add_epi32(shuf1, multi); // Contains x+y, _, z+w, _
-		n128i shuf2  = _hlslpp_perm_zzzz_epi32(multi);  // Move z+w into x
-		n128i result = _hlslpp_add_epi32(add1, shuf2);  // Contains x+y+z+w, _, _, _
+		n128i multi  = _hlslpp_mul_epi32(x, y);                               // Multiply components
+		n128i shuf1  = _hlslpp_perm_epi32(multi, MaskY, MaskX, MaskW, MaskX); // Move y into x and w into z (ignore the rest)
+		n128i add1   = _hlslpp_add_epi32(shuf1, multi);                       // Contains x+y, _, z+w, _
+		n128i shuf2  = _hlslpp_perm_zzzz_epi32(add1);                         // Move z+w into x
+		n128i result = _hlslpp_add_epi32(add1, shuf2);                        // Contains x+y+z+w, _, _, _
 		return result;
 	}
 
@@ -139,6 +139,11 @@ hlslpp_module_export namespace hlslpp
 	hlslpp_inline_nodiscard int2 operator / (const int2& i1, const int2& i2) { return int2(_hlslpp_div_epi32(i1.vec, i2.vec)); }
 	hlslpp_inline_nodiscard int3 operator / (const int3& i1, const int3& i2) { return int3(_hlslpp_div_epi32(i1.vec, i2.vec)); }
 	hlslpp_inline_nodiscard int4 operator / (const int4& i1, const int4& i2) { return int4(_hlslpp_div_epi32(i1.vec, i2.vec)); }
+
+	hlslpp_inline_nodiscard int1 operator - (const int1& i) { return int1(_hlslpp_neg_epi32(i.vec)); }
+	hlslpp_inline_nodiscard int2 operator - (const int2& i) { return int2(_hlslpp_neg_epi32(i.vec)); }
+	hlslpp_inline_nodiscard int3 operator - (const int3& i) { return int3(_hlslpp_neg_epi32(i.vec)); }
+	hlslpp_inline_nodiscard int4 operator - (const int4& i) { return int4(_hlslpp_neg_epi32(i.vec)); }
 
 HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_BEGIN
 
@@ -246,11 +251,6 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 	template<int X> hlslpp_inline_nodiscard int1 operator * (const iswizzle1<X>& s, const int1& i) { return int1(s) * i; }
 	template<int X> hlslpp_inline_nodiscard int1 operator / (const iswizzle1<X>& s, const int1& i) { return int1(s) / i; }
 
-	hlslpp_inline_nodiscard int1 operator - (const int1& i) { return int1(_hlslpp_neg_epi32(i.vec)); }
-	hlslpp_inline_nodiscard int2 operator - (const int2& i) { return int2(_hlslpp_neg_epi32(i.vec)); }
-	hlslpp_inline_nodiscard int3 operator - (const int3& i) { return int3(_hlslpp_neg_epi32(i.vec)); }
-	hlslpp_inline_nodiscard int4 operator - (const int4& i) { return int4(_hlslpp_neg_epi32(i.vec)); }
-
 	hlslpp_inline int1& operator += (int1& i1, const int1& i2) { i1 = i1 + i2; return i1; }
 	hlslpp_inline int2& operator += (int2& i1, const int2& i2) { i1 = i1 + i2; return i1; }
 	hlslpp_inline int3& operator += (int3& i1, const int3& i2) { i1 = i1 + i2; return i1; }
@@ -332,10 +332,10 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 	hlslpp_inline_nodiscard int3 operator >> (const int3& i1, const int1& i2) { return int3(_hlslpp_srlv_epi32(i1.vec, _hlslpp_perm_xxxx_epi32(i2.vec))); }
 	hlslpp_inline_nodiscard int4 operator >> (const int4& i1, const int1& i2) { return int4(_hlslpp_srlv_epi32(i1.vec, _hlslpp_perm_xxxx_epi32(i2.vec))); }
 
-	hlslpp_inline_nodiscard int1 operator >> (const int1& i1, uint i2) { return int1(_hlslpp_slli_epi32(i1.vec, i2)); }
-	hlslpp_inline_nodiscard int2 operator >> (const int2& i1, uint i2) { return int2(_hlslpp_slli_epi32(i1.vec, i2)); }
-	hlslpp_inline_nodiscard int3 operator >> (const int3& i1, uint i2) { return int3(_hlslpp_slli_epi32(i1.vec, i2)); }
-	hlslpp_inline_nodiscard int4 operator >> (const int4& i1, uint i2) { return int4(_hlslpp_slli_epi32(i1.vec, i2)); }
+	hlslpp_inline_nodiscard int1 operator >> (const int1& i1, uint i2) { return int1(_hlslpp_srli_epi32(i1.vec, i2)); }
+	hlslpp_inline_nodiscard int2 operator >> (const int2& i1, uint i2) { return int2(_hlslpp_srli_epi32(i1.vec, i2)); }
+	hlslpp_inline_nodiscard int3 operator >> (const int3& i1, uint i2) { return int3(_hlslpp_srli_epi32(i1.vec, i2)); }
+	hlslpp_inline_nodiscard int4 operator >> (const int4& i1, uint i2) { return int4(_hlslpp_srli_epi32(i1.vec, i2)); }
 
 	hlslpp_inline_nodiscard int1 operator << (const int1& i1, const int1& i2) { return int1(_hlslpp_sllv_epi32(i1.vec, i2.vec)); }
 	hlslpp_inline_nodiscard int2 operator << (const int2& i1, const int2& i2) { return int2(_hlslpp_sllv_epi32(i1.vec, i2.vec)); }
@@ -346,10 +346,10 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 	hlslpp_inline_nodiscard int3 operator << (const int3& i1, const int1& i2) { return int3(_hlslpp_sllv_epi32(i1.vec, _hlslpp_perm_xxxx_epi32(i2.vec))); }
 	hlslpp_inline_nodiscard int4 operator << (const int4& i1, const int1& i2) { return int4(_hlslpp_sllv_epi32(i1.vec, _hlslpp_perm_xxxx_epi32(i2.vec))); }
 
-	hlslpp_inline_nodiscard int1 operator << (const int1& i1, uint i2) { return int1(_hlslpp_srli_epi32(i1.vec, i2)); }
-	hlslpp_inline_nodiscard int2 operator << (const int2& i1, uint i2) { return int2(_hlslpp_srli_epi32(i1.vec, i2)); }
-	hlslpp_inline_nodiscard int3 operator << (const int3& i1, uint i2) { return int3(_hlslpp_srli_epi32(i1.vec, i2)); }
-	hlslpp_inline_nodiscard int4 operator << (const int4& i1, uint i2) { return int4(_hlslpp_srli_epi32(i1.vec, i2)); }
+	hlslpp_inline_nodiscard int1 operator << (const int1& i1, uint i2) { return int1(_hlslpp_slli_epi32(i1.vec, i2)); }
+	hlslpp_inline_nodiscard int2 operator << (const int2& i1, uint i2) { return int2(_hlslpp_slli_epi32(i1.vec, i2)); }
+	hlslpp_inline_nodiscard int3 operator << (const int3& i1, uint i2) { return int3(_hlslpp_slli_epi32(i1.vec, i2)); }
+	hlslpp_inline_nodiscard int4 operator << (const int4& i1, uint i2) { return int4(_hlslpp_slli_epi32(i1.vec, i2)); }
 
 	hlslpp_inline_nodiscard int1 operator & (const int1& i1, const int1& i2) { return int1(_hlslpp_and_si128(i1.vec, i2.vec)); }
 	hlslpp_inline_nodiscard int2 operator & (const int2& i1, const int2& i2) { return int2(_hlslpp_and_si128(i1.vec, i2.vec)); }

@@ -235,7 +235,6 @@ namespace hlslpp
 	{
 #if defined(__AVX__)
 		return _mm_permute_ps((x), HLSLPP_SHUFFLE_MASK(X, Y, Z, W));
-		
 #else
 		return _mm_shuffle_ps(x, x, HLSLPP_SHUFFLE_MASK(X, Y, Z, W));
 #endif
@@ -393,7 +392,7 @@ hlslpp_inline void _hlslpp_load3x3_ps(n128& dst0, n128& dst1, n128& dst2, const 
 {
 	dst0 = _mm_loadu_ps(src);
 	dst1 = _mm_loadu_ps(src + 3);
-	dst2 = _mm_loadu_ps(src + 6);
+	dst2 = _hlslpp_perm_ps(_mm_loadu_ps(src + 5), 1, 2, 3, 0);
 }
 
 hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& dst3, const float* src)
@@ -1147,7 +1146,7 @@ hlslpp_inline void _hlslpp_load2_epi32(n128i& dst, const int32_t* src)
 
 hlslpp_inline void _hlslpp_load3_epi32(n128i& dst, const int32_t* src)
 {
-	dst = _mm_castps_si128(_mm_movelh_ps(_mm_castsi128_ps(_mm_loadl_epi64((__m128i*)src)), _mm_load_ss((float*) + 2)));
+	dst = _mm_castps_si128(_mm_movelh_ps(_mm_castsi128_ps(_mm_loadl_epi64((__m128i*)src)), _mm_load_ss((float*)src + 2)));
 }
 
 hlslpp_inline void _hlslpp_load4_epi32(n128i& dst, const int32_t* src)
@@ -1811,7 +1810,7 @@ hlslpp_inline void _hlslpp256_store4_pd(double* dst, n256d src)
 
 hlslpp_inline void _hlslpp256_load3_pd(n256d& dst, const double* src)
 {
-	dst = _mm256_loadu_pd(src);
+	dst = _mm256_maskload_pd(src, _mm256_set_epi64x(0, -1, -1, -1));
 }
 
 hlslpp_inline void _hlslpp256_load4_pd(n256d& dst, const double* src)
